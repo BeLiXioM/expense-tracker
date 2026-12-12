@@ -52,6 +52,14 @@ function App() {
      
   }
   
+  function handleDeleteExpense(expenseId: number): void{
+   setExpenses(preExpenses => {
+    const expense = preExpenses.filter(expen => expen.id !== expenseId);
+    return expense;
+   })
+   
+  }
+  
   return (
     <>
       <h1>Учёт расходов</h1>
@@ -77,14 +85,17 @@ function App() {
       <button type="submit">Добавить расход</button>
       </form>
       <p role="alert">{formError}</p>
+      {expenses.length === 0 ? <p>Расходов пока нет</p> :
      <ul>
+      
       {expenses.map((expense) => (
         <li key={expense.id}>
+        <button type="button" onClick={() => handleDeleteExpense(expense.id)}>Удалить</button>
         {expense.name}, {expense.summary} ₽, {expense.category}, {expense.data}
         </li>
       ))}
     </ul>
-    
+      }
     </>
   )
 }
