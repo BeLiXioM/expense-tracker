@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import './App.css'
 import type { Expense, ExpenseCategory } from './types'
+import { ExpenseItem } from "./components/ExpenseItem";
+import { ExpenseSummary } from './components/ExpenseSummaryProps';
 
 
 function App() {
@@ -63,7 +65,7 @@ function App() {
   return (
     <>
       <h1>Учёт расходов</h1>
-      <p>Всего расходов: {totalExpenses} ₽</p>
+      <ExpenseSummary total={totalExpenses}/>
       <form onSubmit={event => {event.preventDefault();
         handleAddExpense();
        }}>
@@ -88,11 +90,8 @@ function App() {
       {expenses.length === 0 ? <p>Расходов пока нет</p> :
      <ul>
       
-      {expenses.map((expense) => (
-        <li key={expense.id}>
-        <button type="button" onClick={() => handleDeleteExpense(expense.id)}>Удалить</button>
-        {expense.name}, {expense.summary} ₽, {expense.category}, {expense.data}
-        </li>
+      {expenses.map(item => (
+        <ExpenseItem key={item.id} expense={item} onDelete={handleDeleteExpense} />
       ))}
     </ul>
       }

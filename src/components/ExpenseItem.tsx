@@ -1,0 +1,18 @@
+import type { Expense } from "../types";
+
+type ExpenseItemProps = {
+    expense: Expense;
+    onDelete: (id: number) => void;
+};
+
+export function ExpenseItem(props: ExpenseItemProps){
+    return (
+        <li>
+            {props.expense.name},
+            {props.expense.summary} ₽,
+            {props.expense.category},
+            {props.expense.data},
+            <button type="button" onClick={() => props.onDelete(props.expense.id)}>Удалить</button>
+        </li>
+    );
+}
