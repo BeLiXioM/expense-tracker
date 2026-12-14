@@ -1,3 +1,40 @@
+.app {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 800px;
+  margin: 0 auto;
+  padding: 24px;
+  text-align: left;
+}
+
+.expense-form{
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.expense-form label{
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.expense-form input, .expense-form select{
+  padding: 10px;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  font: inherit;
+}
+
+.expense-form button{
+  padding: 12px;
+  background-color: #2563eb;
+  color: white;
+  border: 0;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
 .counter {
   font-size: 16px;
   padding: 5px 10px;

@@ -12,6 +12,7 @@ function App() {
   ]); 
   const [expenseName, setExpenseName] = useState("");
   const [amountInput, setAmountInput] = useState("");
+  const [editingId, setEditingId] = useState<number | null>(null);
   const [dateInput, setDateInput] = useState("");
   const [categoryInput, setCategoryInput] = useState("Продукты");
   const [formError, setFormError] = useState("");
@@ -19,6 +20,21 @@ function App() {
   const totalExpenses = expenses.reduce((total, item) => {
     return total + item.summary;
   }, 0)
+
+  function handleStartEdit(expenseId: number): void{
+    const exp = expenses.find(product => product.id === expenseId);
+    if (exp === undefined){
+      setFormError("Запись не найдена");
+      return;
+    }
+    setEditingId(exp.id);
+    setExpenseName(exp.name);
+    setDateInput(exp.data);
+    setAmountInput(String(exp.summary));
+    setCategoryInput(exp.category);
+    setFormError("")
+  }
+
   function handleAddExpense(): void {
     const cleanName = expenseName.trim();
     const amount = Number(amountInput);
@@ -40,18 +56,38 @@ function App() {
       return;
     }
     setExpenses(previousExpenses => {
+      if (editingId !== null){
+        return previousExpenses.map(expense => {
+          if (expense.id === editingId){
+            return {
+              ...expense,
+              name: cleanName,
+              summary: amount,
+              category: category,
+              data: dateInput,
+            };
+          }
+
+          return expense
+        });
+      }
+
       const nextId =
-  Math.max(0, ...previousExpenses.map(expense => expense.id)) + 1;
+    Math.max(0, ...previousExpenses.map(expense => expense.id)) + 1;
       const newExpense: Expense = {id: nextId, name:cleanName, summary: amount, category: category, data: dateInput };
       return [...previousExpenses, newExpense];
     });
+     resetForm();
+     
+  }
+
+  function resetForm(): void{
+    setEditingId(null);
     setExpenseName("");
     setAmountInput("");
     setDateInput("");
     setCategoryInput("Продукты");
      setFormError("");
-     
-     
   }
   
   function handleDeleteExpense(expenseId: number): void{
@@ -59,16 +95,19 @@ function App() {
     const expense = preExpenses.filter(expen => expen.id !== expenseId);
     return expense;
    })
+   if (expenseId === editingId){
+    resetForm();
+   }
    
   }
   
   return (
-    <>
+    <main className="app">
       <h1>Учёт расходов</h1>
       <ExpenseSummary total={totalExpenses}/>
       <form onSubmit={event => {event.preventDefault();
         handleAddExpense();
-       }}>
+       }} className="expense-form">
       <label> Название расхода: 
       <input type="text" value={expenseName} onChange={event => setExpenseName(event.currentTarget.value)}/></label>
       <label>Сумма: 
@@ -84,18 +123,20 @@ function App() {
         <option value="Другое">Другое</option>
       </select>
       </label>
-      <button type="submit">Добавить расход</button>
+      <button type="submit">{editingId !== null ? "Сохранить изменения" : "Добавить расход"}</button>
+      {editingId !== null ? (<button type="button" onClick={resetForm}>Отменить</button>) : null}
+      
       </form>
       <p role="alert">{formError}</p>
       {expenses.length === 0 ? <p>Расходов пока нет</p> :
      <ul>
       
       {expenses.map(item => (
-        <ExpenseItem key={item.id} expense={item} onDelete={handleDeleteExpense} />
+        <ExpenseItem key={item.id} expense={item} onDelete={handleDeleteExpense} onEdit={handleStartEdit}/>
       ))}
     </ul>
       }
-    </>
+    </main>
   )
 }
 
