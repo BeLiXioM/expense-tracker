@@ -16,8 +16,18 @@ function App() {
   const [dateInput, setDateInput] = useState("");
   const [categoryInput, setCategoryInput] = useState("Продукты");
   const [formError, setFormError] = useState("");
+  const [categoryFilter, setCategoryFilter] = useState("all");
+  const [dateFrom, setDateFrom] = useState("");
+  const [dateTo, setDateTo] = useState("");
   const categories: ExpenseCategory[] = ["Продукты","Транспорт", "Развлечение", "Другое"];
   const totalExpenses = expenses.reduce((total, item) => {
+    return total + item.summary;
+  }, 0)
+  const visibleExpenses = (categoryFilter ==="all" ? expenses 
+  : expenses.filter(expense => expense.category === categoryFilter)
+  ).filter(expense => dateFrom === "" || expense.data >= dateFrom)
+  .filter(expense => dateTo === "" || expense.data <= dateTo);
+  const visibleTotal = visibleExpenses.reduce((total, item) => {
     return total + item.summary;
   }, 0)
 
@@ -100,11 +110,32 @@ function App() {
    }
    
   }
-  
+  const  isDateRangeInvalid = dateFrom !== "" && dateTo !=="" && dateFrom >dateTo;
   return (
     <main className="app">
       <h1>Учёт расходов</h1>
       <ExpenseSummary total={totalExpenses}/>
+      <section className="filters-panel" aria-labelledby="filters-heading">
+      <h2 id="filters-heading">Фильтры расходов</h2>
+      <label>Фильтр по категории
+      <select value={categoryFilter} onChange={event => setCategoryFilter(event.currentTarget.value)}>
+        <option value="all">Все</option>
+        {categories.map(category => (
+        <option key={category} value={category}>
+        {category}
+  </option>
+))}
+        </select>
+        </label>
+        <p>По выбранным фильтрам: {visibleTotal} ₽</p>
+        <label> С даты
+          <input type="date" value={dateFrom} onChange={event => setDateFrom(event.currentTarget.value)}/> 
+        </label>
+        <label> По дату
+          <input type="date" value={dateTo} onChange={event => setDateTo(event.currentTarget.value)}/> 
+        </label>
+        <p role="alert">{isDateRangeInvalid ? "Начальная дата не должна быть позже конечной" : null}</p>
+      </section>
       <form onSubmit={event => {event.preventDefault();
         handleAddExpense();
        }} className="expense-form">
@@ -128,10 +159,10 @@ function App() {
       
       </form>
       <p role="alert">{formError}</p>
-      {expenses.length === 0 ? <p>Расходов пока нет</p> :
-     <ul>
+      {visibleExpenses.length === 0 ? <p>По выбранным фильтрам расходов нет</p> :
+     <ul className="expense-list">
       
-      {expenses.map(item => (
+      {visibleExpenses.map(item => (
         <ExpenseItem key={item.id} expense={item} onDelete={handleDeleteExpense} onEdit={handleStartEdit}/>
       ))}
     </ul>

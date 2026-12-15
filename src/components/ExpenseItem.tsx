@@ -8,13 +8,15 @@ type ExpenseItemProps = {
 
 export function ExpenseItem(props: ExpenseItemProps){
     return (
-        <li>
+        <li className="expense-item">
             {props.expense.name},
             {props.expense.summary} ₽,
             {props.expense.category},
             {props.expense.data},
-            <button type="button" onClick={() => props.onDelete(props.expense.id)}>Удалить</button>
-            <button type="button" onClick={() => props.onEdit(props.expense.id)}>Редактировать</button>
+            <div className="actions">
+            <button type="button" onClick={() => props.onDelete(props.expense.id)} className="delete">Удалить</button>
+            <button type="button" onClick={() => props.onEdit(props.expense.id)} className="edit">Редактировать</button>
+            </div>
         </li>
     );
 }
