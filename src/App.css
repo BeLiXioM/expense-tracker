@@ -1,10 +1,57 @@
 .app {
   box-sizing: border-box;
   width: 100%;
-  max-width: 800px;
+  max-width: 1200px;
   margin: 0 auto;
   padding: 24px;
   text-align: left;
+}
+
+
+.expense-layout{
+ display: grid;
+ grid-template-columns: 1fr 2fr;
+ gap: 24px; 
+}
+
+.expense-header{
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.expense-side{
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.expense-item h3{
+  margin: 0;
+  font-size: 18px;
+}
+
+.expense-amount{
+  font-size: 20px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.expense-meta{
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  gap: 6px;
+  font-size: 14px;
+  color: #64748b;
+  align-items: center;
+}
+
+.expense-category{
+  background-color: #eeeeee;
+  padding: 4px 10px;
+  border-radius: 10px;
+  font-size: 14px;
 }
 
 .expense-form{
@@ -117,4 +164,10 @@
 
 .edit:hover {
   background-color: #e1eeff;
+}
+
+@media (max-width: 760px) {
+  .expense-layout{
+    grid-template-columns: 1fr;
+  }
 }

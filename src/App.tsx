@@ -3,13 +3,70 @@ import './App.css'
 import type { Expense, ExpenseCategory } from './types'
 import { ExpenseItem } from "./components/ExpenseItem";
 import { ExpenseSummary } from './components/ExpenseSummaryProps';
+import { useEffect } from 'react';
 
+function isExpense(value: unknown): value is Expense{
+  if (typeof value !== "object" ||  value === null){
+    return false;
+  }
+  if (!("id" in value)){
+    return false;
+  }
+  if (typeof value.id !== "number"){
+    return false;
+  }
+  if (!("name" in value)){
+    return false;
+  }
+  if (typeof value.name !== "string"){
+    return false;
+  }
+  if (!("summary" in value )){
+    return false;
+  }
+  if (typeof value.summary !== "number"){
+    return false;
+  }
+  if(!Number.isFinite(value.summary) || value.summary <= 0){
+    return false;
+  }
+    if (!("data" in value)){
+    return false;
+  }
+  if (typeof value.data !== "string"){
+    return false;
+  }
+    if (!("category" in value)){
+    return false;
+  }
+  return value.category === "Продукты" || value.category === "Транспорт" || 
+  value.category === "Развлечение"
+  || value.category === "Другое";
+}
+
+function loadExpenses(): Expense[] {
+  try {
+    const savedExpenses = localStorage.getItem("expenses");
+    if (savedExpenses === null) {
+      return [];
+    }
+    const parsed: unknown = JSON.parse(savedExpenses);
+    if(!Array.isArray(parsed)){
+      return [];
+    }
+    if (!parsed.every(isExpense)) {
+  return [];
+}
+
+return parsed;
+  } catch {
+    return [];
+  }
+  
+}
 
 function App() {
-  const [expenses, setExpenses] = useState<Expense[]> ([
-    {id: 1, name: "Апельсин", summary: 900, category: "Продукты", data: "2026-11-12"},
-    {id: 2, name: "Морковь", summary: 400, category: "Продукты", data: "2026-11-12"}
-  ]); 
+  const [expenses, setExpenses] = useState<Expense[]> (loadExpenses); 
   const [expenseName, setExpenseName] = useState("");
   const [amountInput, setAmountInput] = useState("");
   const [editingId, setEditingId] = useState<number | null>(null);
@@ -111,34 +168,20 @@ function App() {
    
   }
   const  isDateRangeInvalid = dateFrom !== "" && dateTo !=="" && dateFrom >dateTo;
+
+  useEffect(() => {
+    localStorage.setItem("expenses", JSON.stringify(expenses));
+  }, [expenses])
   return (
     <main className="app">
       <h1>Учёт расходов</h1>
       <ExpenseSummary total={totalExpenses}/>
-      <section className="filters-panel" aria-labelledby="filters-heading">
-      <h2 id="filters-heading">Фильтры расходов</h2>
-      <label>Фильтр по категории
-      <select value={categoryFilter} onChange={event => setCategoryFilter(event.currentTarget.value)}>
-        <option value="all">Все</option>
-        {categories.map(category => (
-        <option key={category} value={category}>
-        {category}
-  </option>
-))}
-        </select>
-        </label>
-        <p>По выбранным фильтрам: {visibleTotal} ₽</p>
-        <label> С даты
-          <input type="date" value={dateFrom} onChange={event => setDateFrom(event.currentTarget.value)}/> 
-        </label>
-        <label> По дату
-          <input type="date" value={dateTo} onChange={event => setDateTo(event.currentTarget.value)}/> 
-        </label>
-        <p role="alert">{isDateRangeInvalid ? "Начальная дата не должна быть позже конечной" : null}</p>
-      </section>
-      <form onSubmit={event => {event.preventDefault();
+      <div className="expense-layout">
+      <div className="expense-side">
+        <form onSubmit={event => {event.preventDefault();
         handleAddExpense();
        }} className="expense-form">
+        <h2>{editingId !== null ? "Редактирование расхода" : "Новый расход"}</h2>
       <label> Название расхода: 
       <input type="text" value={expenseName} onChange={event => setExpenseName(event.currentTarget.value)}/></label>
       <label>Сумма: 
@@ -154,11 +197,35 @@ function App() {
         <option value="Другое">Другое</option>
       </select>
       </label>
+      <p role="alert">{formError}</p>
       <button type="submit">{editingId !== null ? "Сохранить изменения" : "Добавить расход"}</button>
       {editingId !== null ? (<button type="button" onClick={resetForm}>Отменить</button>) : null}
       
       </form>
-      <p role="alert">{formError}</p>
+      <section className="filters-panel" aria-labelledby="filters-heading">
+      <h2 id="filters-heading">Фильтры расходов</h2>
+      <label>Фильтр по категории
+      <select value={categoryFilter} onChange={event => setCategoryFilter(event.currentTarget.value)}>
+        <option value="all">Все</option>
+        {categories.map(category => (
+        <option key={category} value={category}>
+        {category}
+  </option>
+))}
+        </select>
+        </label>
+        <p>По выбранным фильтрам: {visibleTotal.toLocaleString("ru-RU")} ₽</p>
+        <label> С даты
+          <input type="date" value={dateFrom} onChange={event => setDateFrom(event.currentTarget.value)}/> 
+        </label>
+        <label> По дату
+          <input type="date" value={dateTo} onChange={event => setDateTo(event.currentTarget.value)}/> 
+        </label>
+        <p role="alert">{isDateRangeInvalid ? "Начальная дата не должна быть позже конечной" : null}</p>
+      </section>
+      </div>
+      <section className="expense-result">
+        <h2>Расходы</h2>
       {visibleExpenses.length === 0 ? <p>По выбранным фильтрам расходов нет</p> :
      <ul className="expense-list">
       
@@ -167,6 +234,8 @@ function App() {
       ))}
     </ul>
       }
+      </section>
+      </div>
     </main>
   )
 }

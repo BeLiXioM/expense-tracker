@@ -4,6 +4,6 @@ type ExpenseSummaryProps = {
 
 export function ExpenseSummary(props: ExpenseSummaryProps){
  return (
-    <p className="expense-summary">Всего расходов: {props.total} ₽</p>
+    <p className="expense-summary">Всего расходов: {props.total.toLocaleString("ru-RU")} ₽</p>
  )
 } 
