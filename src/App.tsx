@@ -4,66 +4,7 @@ import type { Expense, ExpenseCategory } from './types'
 import { ExpenseItem } from "./components/ExpenseItem";
 import { ExpenseSummary } from './components/ExpenseSummaryProps';
 import { useEffect } from 'react';
-
-function isExpense(value: unknown): value is Expense{
-  if (typeof value !== "object" ||  value === null){
-    return false;
-  }
-  if (!("id" in value)){
-    return false;
-  }
-  if (typeof value.id !== "number"){
-    return false;
-  }
-  if (!("name" in value)){
-    return false;
-  }
-  if (typeof value.name !== "string"){
-    return false;
-  }
-  if (!("summary" in value )){
-    return false;
-  }
-  if (typeof value.summary !== "number"){
-    return false;
-  }
-  if(!Number.isFinite(value.summary) || value.summary <= 0){
-    return false;
-  }
-    if (!("data" in value)){
-    return false;
-  }
-  if (typeof value.data !== "string"){
-    return false;
-  }
-    if (!("category" in value)){
-    return false;
-  }
-  return value.category === "Продукты" || value.category === "Транспорт" || 
-  value.category === "Развлечение"
-  || value.category === "Другое";
-}
-
-function loadExpenses(): Expense[] {
-  try {
-    const savedExpenses = localStorage.getItem("expenses");
-    if (savedExpenses === null) {
-      return [];
-    }
-    const parsed: unknown = JSON.parse(savedExpenses);
-    if(!Array.isArray(parsed)){
-      return [];
-    }
-    if (!parsed.every(isExpense)) {
-  return [];
-}
-
-return parsed;
-  } catch {
-    return [];
-  }
-  
-}
+import { loadExpenses } from './storage/expensesStorage';
 
 function App() {
   const [expenses, setExpenses] = useState<Expense[]> (loadExpenses); 

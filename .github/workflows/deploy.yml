@@ -35,6 +35,9 @@ jobs:
       - name: Установить зависимости
         run: npm ci
 
+      - name: Запустить тесты
+        run: npm test
+
       - name: Проверить код
         run: npm run lint
 
