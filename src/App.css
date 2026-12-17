@@ -54,6 +54,28 @@
   font-size: 14px;
 }
 
+.expenses-bar{
+  display: flex;
+  gap: 20px;
+  align-items: center;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+
+.expenses-bar button {
+  padding: 8px 12px;
+  background: #eff6ff;
+  color: #1d4ed8;
+  border: 1px solid #bfdbfe;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.expenses-bar button:hover {
+  background: #dbeafe;
+}
+
 .expense-form{
   display: flex;
   flex-direction: column;

@@ -3,7 +3,7 @@ import { isExpense } from "./isExpense";
 import type { Expense } from "../types";
 
 const validExpense: Expense = {
-id: 1,
+    id: 1,
   name: "Покупка продуктов",
   summary: 2500,
   category: "Продукты",

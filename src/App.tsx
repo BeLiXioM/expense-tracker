@@ -17,14 +17,38 @@ function App() {
   const [categoryFilter, setCategoryFilter] = useState("all");
   const [dateFrom, setDateFrom] = useState("");
   const [dateTo, setDateTo] = useState("");
+  const [sortOrder, setSortOrder] = useState("newest");
   const categories: ExpenseCategory[] = ["Продукты","Транспорт", "Развлечение", "Другое"];
+
+  const handleToggleSort = () => {
+  setSortOrder((prevOrder) => (prevOrder === "desc" ? "asc" : "desc"));
+  };
+
+  const handleToggleDateSort = () => {
+    setSortOrder((prevOrder) => (prevOrder === "newest" ? "oldest" : "newest"))
+  }
+
   const totalExpenses = expenses.reduce((total, item) => {
     return total + item.summary;
   }, 0)
+
   const visibleExpenses = (categoryFilter ==="all" ? expenses 
   : expenses.filter(expense => expense.category === categoryFilter)
   ).filter(expense => dateFrom === "" || expense.data >= dateFrom)
   .filter(expense => dateTo === "" || expense.data <= dateTo);
+
+const sortedExpenses = [...visibleExpenses].sort((a, b) => {
+  if (sortOrder === "newest") {
+    return b.id - a.id;
+  }
+
+  if (sortOrder === "oldest") {
+    return a.id - b.id;
+  }
+
+  return sortOrder === "desc" ? b.summary - a.summary : a.summary - b.summary;
+});
+
   const visibleTotal = visibleExpenses.reduce((total, item) => {
     return total + item.summary;
   }, 0)
@@ -166,11 +190,15 @@ function App() {
       </section>
       </div>
       <section className="expense-result">
+        <div className="expenses-bar">
         <h2>Расходы</h2>
+        <button type="button" onClick={handleToggleSort}>{sortOrder === "desc" ? "Сначала дорогие" : "Сначала дешевые"}</button>
+        <button type="button" onClick={handleToggleDateSort} >{sortOrder === "oldest" ? "Сначала старые" : "Сначала новые"}</button>
+        </div>
       {visibleExpenses.length === 0 ? <p>По выбранным фильтрам расходов нет</p> :
      <ul className="expense-list">
       
-      {visibleExpenses.map(item => (
+      {sortedExpenses.map(item => (
         <ExpenseItem key={item.id} expense={item} onDelete={handleDeleteExpense} onEdit={handleStartEdit}/>
       ))}
     </ul>
