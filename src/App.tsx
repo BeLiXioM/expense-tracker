@@ -7,6 +7,7 @@ import { useEffect } from 'react';
 import { loadExpenses } from './storage/expensesStorage';
 import { sortExpenses } from './utils/sortExpenses';
 import type { SortOrder } from './types';
+import { filterExpenses } from './utils/filterExpenses';
 
 function App() {
   const [expenses, setExpenses] = useState<Expense[]> (loadExpenses); 
@@ -16,7 +17,7 @@ function App() {
   const [dateInput, setDateInput] = useState("");
   const [categoryInput, setCategoryInput] = useState("Продукты");
   const [formError, setFormError] = useState("");
-  const [categoryFilter, setCategoryFilter] = useState("all");
+  const [categoryFilter, setCategoryFilter] = useState<ExpenseCategory | "all">("all");
   const [dateFrom, setDateFrom] = useState("");
   const [dateTo, setDateTo] = useState("");
   const [sortOrder, setSortOrder] = useState<SortOrder>("newest");
@@ -34,10 +35,7 @@ function App() {
     return total + item.summary;
   }, 0)
 
-  const visibleExpenses = (categoryFilter ==="all" ? expenses 
-  : expenses.filter(expense => expense.category === categoryFilter)
-  ).filter(expense => dateFrom === "" || expense.data >= dateFrom)
-  .filter(expense => dateTo === "" || expense.data <= dateTo);
+  const visibleExpenses = filterExpenses(expenses, categoryFilter, dateFrom, dateTo);
 
 const sortedExpenses = sortExpenses(visibleExpenses, sortOrder);
 
@@ -113,6 +111,16 @@ const sortedExpenses = sortExpenses(visibleExpenses, sortOrder);
     setCategoryInput("Продукты");
      setFormError("");
   }
+
+  function handleCategoryFilterChange(value: string): void{
+    if (value === "all"){
+     return setCategoryFilter(value);
+    }
+    const category = categories.find(category => category === value);
+    if (category !== undefined){
+      setCategoryFilter(category);
+    }
+  }
   
   function handleDeleteExpense(expenseId: number): void{
    setExpenses(preExpenses => {
@@ -162,7 +170,7 @@ const sortedExpenses = sortExpenses(visibleExpenses, sortOrder);
       <section className="filters-panel" aria-labelledby="filters-heading">
       <h2 id="filters-heading">Фильтры расходов</h2>
       <label>Фильтр по категории
-      <select value={categoryFilter} onChange={event => setCategoryFilter(event.currentTarget.value)}>
+      <select value={categoryFilter} onChange={event => handleCategoryFilterChange(event.currentTarget.value)}>
         <option value="all">Все</option>
         {categories.map(category => (
         <option key={category} value={category}>
