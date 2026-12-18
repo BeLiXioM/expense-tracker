@@ -7,3 +7,5 @@ export type Expense = {
   category: ExpenseCategory;
   data: string;
 }
+
+export type SortOrder = "newest" | "oldest" | "asc" | "desc"; 

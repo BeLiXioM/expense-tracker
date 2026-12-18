@@ -5,6 +5,8 @@ import { ExpenseItem } from "./components/ExpenseItem";
 import { ExpenseSummary } from './components/ExpenseSummaryProps';
 import { useEffect } from 'react';
 import { loadExpenses } from './storage/expensesStorage';
+import { sortExpenses } from './utils/sortExpenses';
+import type { SortOrder } from './types';
 
 function App() {
   const [expenses, setExpenses] = useState<Expense[]> (loadExpenses); 
@@ -17,7 +19,7 @@ function App() {
   const [categoryFilter, setCategoryFilter] = useState("all");
   const [dateFrom, setDateFrom] = useState("");
   const [dateTo, setDateTo] = useState("");
-  const [sortOrder, setSortOrder] = useState("newest");
+  const [sortOrder, setSortOrder] = useState<SortOrder>("newest");
   const categories: ExpenseCategory[] = ["Продукты","Транспорт", "Развлечение", "Другое"];
 
   const handleToggleSort = () => {
@@ -37,17 +39,7 @@ function App() {
   ).filter(expense => dateFrom === "" || expense.data >= dateFrom)
   .filter(expense => dateTo === "" || expense.data <= dateTo);
 
-const sortedExpenses = [...visibleExpenses].sort((a, b) => {
-  if (sortOrder === "newest") {
-    return b.id - a.id;
-  }
-
-  if (sortOrder === "oldest") {
-    return a.id - b.id;
-  }
-
-  return sortOrder === "desc" ? b.summary - a.summary : a.summary - b.summary;
-});
+const sortedExpenses = sortExpenses(visibleExpenses, sortOrder);
 
   const visibleTotal = visibleExpenses.reduce((total, item) => {
     return total + item.summary;
@@ -192,7 +184,7 @@ const sortedExpenses = [...visibleExpenses].sort((a, b) => {
       <section className="expense-result">
         <div className="expenses-bar">
         <h2>Расходы</h2>
-        <button type="button" onClick={handleToggleSort}>{sortOrder === "desc" ? "Сначала дорогие" : "Сначала дешевые"}</button>
+        <button type="button" onClick={handleToggleSort}>{sortOrder === "asc" ? "Сначала дешевые" : "Сначала дорогие"}</button>
         <button type="button" onClick={handleToggleDateSort} >{sortOrder === "oldest" ? "Сначала старые" : "Сначала новые"}</button>
         </div>
       {visibleExpenses.length === 0 ? <p>По выбранным фильтрам расходов нет</p> :
