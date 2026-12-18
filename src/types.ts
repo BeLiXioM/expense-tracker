@@ -1,4 +1,4 @@
-export type ExpenseCategory = "Продукты" | "Транспорт" | "Развлечение" | "Другое";
+export type ExpenseCategory = string;
 
 export type Expense = {
   id: number;

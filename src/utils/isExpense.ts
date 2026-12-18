@@ -31,10 +31,12 @@ export function isExpense(value: unknown): value is Expense{
   if (typeof value.data !== "string"){
     return false;
   }
-    if (!("category" in value)){
-    return false;
-  }
-  return value.category === "Продукты" || value.category === "Транспорт" || 
-  value.category === "Развлечение"
-  || value.category === "Другое";
+  if (!("category" in value)) {
+  return false;
+}
+
+return (
+  typeof value.category === "string" &&
+  value.category.trim().length > 0
+);
 }

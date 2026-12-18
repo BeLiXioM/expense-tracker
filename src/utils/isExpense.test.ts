@@ -38,14 +38,24 @@ test("Cумма отрицательная", () => {
     expect(isExpense(inval)).toBe(false);
 });
 
-test("Некорректная категория", () => {
-    const inval = {
-    ...validExpense,
-    category: "Одежда",
-  };
-    expect(isExpense(inval)).toBe(false);
+test("Принимает пользовательскую категорию", () => {
+  const expense = { ...validExpense, category: "Одежда" };
+
+  expect(isExpense(expense)).toBe(true);
 });
 
 test("Отклоняет null", () => {
     expect(isExpense(null)).toBe(false);
+});
+
+test("Отклоняет категорию из пробелов", () => {
+  const expense = { ...validExpense, category: "   " };
+
+  expect(isExpense(expense)).toBe(false);
+});
+
+test("Отклоняет категорию, которая не является строкой", () => {
+  const expense = { ...validExpense, category: 123 };
+
+  expect(isExpense(expense)).toBe(false);
 });

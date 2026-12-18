@@ -8,6 +8,7 @@ import { loadExpenses } from './storage/expensesStorage';
 import { sortExpenses } from './utils/sortExpenses';
 import type { SortOrder } from './types';
 import { filterExpenses } from './utils/filterExpenses';
+import { loadCategories } from "./storage/categoriesStorage";
 
 function App() {
   const [expenses, setExpenses] = useState<Expense[]> (loadExpenses); 
@@ -21,7 +22,8 @@ function App() {
   const [dateFrom, setDateFrom] = useState("");
   const [dateTo, setDateTo] = useState("");
   const [sortOrder, setSortOrder] = useState<SortOrder>("newest");
-  const categories: ExpenseCategory[] = ["Продукты","Транспорт", "Развлечение", "Другое"];
+  const [categories, setCategories] = useState<ExpenseCategory[]>(loadCategories);  const [newCategoryName, setNewCategoryName] = useState("");
+  const [categoryError, setCategoryError] = useState("");
 
   const handleToggleSort = () => {
   setSortOrder((prevOrder) => (prevOrder === "desc" ? "asc" : "desc"));
@@ -55,6 +57,30 @@ const sortedExpenses = sortExpenses(visibleExpenses, sortOrder);
     setAmountInput(String(exp.summary));
     setCategoryInput(exp.category);
     setFormError("")
+  }
+
+  function handleAddCategory(): void{
+     const cleanCategoryName = newCategoryName.trim();
+
+  if (!cleanCategoryName) {
+    setCategoryError('Введите название категории');
+    return;
+  }
+  if (cleanCategoryName.toLowerCase() === "all") {
+  setCategoryError('Название "all" зарезервировано для фильтра');
+  return;
+}
+  const hasCategory = categories.some(category => category.toLowerCase() === cleanCategoryName.toLowerCase());
+  if (hasCategory){
+    setCategoryError("Такая категория уже есть");
+    return
+  }
+  setCategories(previousCategories => [
+  ...previousCategories,
+  cleanCategoryName,
+  ]);
+  setNewCategoryName("");
+  setCategoryError("");
   }
 
   function handleAddExpense(): void {
@@ -137,6 +163,11 @@ const sortedExpenses = sortExpenses(visibleExpenses, sortOrder);
   useEffect(() => {
     localStorage.setItem("expenses", JSON.stringify(expenses));
   }, [expenses])
+
+  useEffect(() => {
+  localStorage.setItem("expenseCategories", JSON.stringify(categories));
+}, [categories]);
+
   return (
     <main className="app">
       <h1>Учёт расходов</h1>
@@ -156,10 +187,11 @@ const sortedExpenses = sortExpenses(visibleExpenses, sortOrder);
       </label>
       <label>Категория
       <select value={categoryInput} onChange={event => setCategoryInput(event.currentTarget.value)}>
-        <option value="Продукты">Продукты</option>
-        <option value="Транспорт">Транспорт</option>
-        <option value="Развлечение">Развлечение</option>
-        <option value="Другое">Другое</option>
+        {categories.map(category => (
+        <option key={category} value={category}>
+        {category}
+        </option>
+        ))}
       </select>
       </label>
       <p role="alert">{formError}</p>
@@ -167,6 +199,16 @@ const sortedExpenses = sortExpenses(visibleExpenses, sortOrder);
       {editingId !== null ? (<button type="button" onClick={resetForm}>Отменить</button>) : null}
       
       </form>
+      <form className="expense-form" onSubmit={event => {event.preventDefault(); handleAddCategory()}}>       <h2>Новая категория</h2>
+        <label> Название категории
+        <input type="text" value={newCategoryName}
+      onChange={event => setNewCategoryName(event.currentTarget.value)}
+        />
+        </label>
+        <p role="alert">{categoryError}</p>
+        <button type="submit">Добавить категорию</button>
+  
+        </form>
       <section className="filters-panel" aria-labelledby="filters-heading">
       <h2 id="filters-heading">Фильтры расходов</h2>
       <label>Фильтр по категории
