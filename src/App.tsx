@@ -9,6 +9,7 @@ import { sortExpenses } from './utils/sortExpenses';
 import type { SortOrder } from './types';
 import { filterExpenses } from './utils/filterExpenses';
 import { loadCategories } from "./storage/categoriesStorage";
+import { ExpenseForm } from './components/ExpenseForm';
 
 function App() {
   const [expenses, setExpenses] = useState<Expense[]> (loadExpenses); 
@@ -174,31 +175,21 @@ const sortedExpenses = sortExpenses(visibleExpenses, sortOrder);
       <ExpenseSummary total={totalExpenses}/>
       <div className="expense-layout">
       <div className="expense-side">
-        <form onSubmit={event => {event.preventDefault();
-        handleAddExpense();
-       }} className="expense-form">
-        <h2>{editingId !== null ? "Редактирование расхода" : "Новый расход"}</h2>
-      <label> Название расхода: 
-      <input type="text" value={expenseName} onChange={event => setExpenseName(event.currentTarget.value)}/></label>
-      <label>Сумма: 
-      <input type="number" value={amountInput} step="0.01" onChange={event => setAmountInput(event.currentTarget.value)}/></label>
-      <label>Дата
-        <input type="date" value={dateInput} onChange={event => setDateInput(event.currentTarget.value)} />
-      </label>
-      <label>Категория
-      <select value={categoryInput} onChange={event => setCategoryInput(event.currentTarget.value)}>
-        {categories.map(category => (
-        <option key={category} value={category}>
-        {category}
-        </option>
-        ))}
-      </select>
-      </label>
-      <p role="alert">{formError}</p>
-      <button type="submit">{editingId !== null ? "Сохранить изменения" : "Добавить расход"}</button>
-      {editingId !== null ? (<button type="button" onClick={resetForm}>Отменить</button>) : null}
-      
-      </form>
+        <ExpenseForm
+  expenseName={expenseName}
+  amountInput={amountInput}
+  dateInput={dateInput}
+  categoryInput={categoryInput}
+  onNameChange={setExpenseName}
+  onAmountChange={setAmountInput}
+  onDateChange={setDateInput}
+  onCategoryChange={setCategoryInput}
+  categories={categories}
+  editingId={editingId}
+  formError={formError}
+  onSubmit={handleAddExpense}
+  onCancel={resetForm}
+/>
       <form className="expense-form" onSubmit={event => {event.preventDefault(); handleAddCategory()}}>       <h2>Новая категория</h2>
         <label> Название категории
         <input type="text" value={newCategoryName}
